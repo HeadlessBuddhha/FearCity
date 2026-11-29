@@ -1,10 +1,8 @@
 /**
  * chronicle.js — Página de capítulos da crônica
- * Busca capítulos do FastAPI e renderiza com controle de acesso
+ * Busca capítulos da API e renderiza com controle de acesso
  */
 
-// Dados locais de fallback (enquanto o backend não está integrado)
-// Em produção: remova isso e use apenas fetchChapters()
 const CHAPTERS_FALLBACK = [
   {
     id: 'ch-001',
@@ -48,7 +46,6 @@ const CHAPTERS_FALLBACK = [
   },
 ];
 
-// ─── Fetch do backend ───────────────────────────────────────────────────────
 async function fetchChapters() {
   try {
     const session = Access.getSession();
@@ -61,10 +58,9 @@ async function fetchChapters() {
   } catch (err) {
     console.warn('[Chronicle] Backend indisponível, usando dados locais.', err);
   }
-  return CHAPTERS_FALLBACK; // fallback local
+  return CHAPTERS_FALLBACK;
 }
 
-// ─── Render ─────────────────────────────────────────────────────────────────
 function renderChapter(chapter, index) {
   const canRead = Access.hasAccess(chapter.accessLevel);
   const num = String(chapter.order).padStart(2, '0');
@@ -96,7 +92,7 @@ function renderChapter(chapter, index) {
         <div class="chapter-locked-header">
           <div class="chapter-meta">
             <span class="chapter-num">${num}</span>
-            <span class="access-badge restricted">🔒 Restrito</span>
+            <span class="access-badge restricted">Restrito</span>
           </div>
           <h2 class="chapter-title font-cinzel">${chapter.title}</h2>
         </div>
@@ -114,7 +110,5 @@ async function initChronicle() {
   list.innerHTML = chapters.map((ch, i) => renderChapter(ch, i)).join('');
 }
 
-// Re-renderizar quando sessão mudar (usuário desbloqueou)
 window.addEventListener('accesschanged', initChronicle);
-
 document.addEventListener('DOMContentLoaded', initChronicle);

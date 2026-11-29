@@ -1,245 +1,56 @@
 /**
- * characters.js — Fichas de personagem com anotações sincronizadas
- *
- * FOTO: coloque o arquivo em assets/images/personagens/<id>.jpg
- * Quando integrar Supabase, substitua o campo `photo` pelo URL do Storage.
+ * characters.js — Diretório de Dossiês e Histórico (Estética Blog Conspiracionista Retrô)
+ * Substitui integralmente as fichas mecânicas pelo background narrativo e anexos privados.
  */
 
-const MOCK_CHARACTERS = [
+const MOCK_DOSSIERS = [
   {
-    id:        'char-001',
-    name:      'Valentina Greco',
-    concept:   'Advogada que descobriu o mundo oculto',
-    clan:      'Toreador',
-    generation: 11,
-    nature:    'Arquiteta',
-    demeanor:  'Bon Vivant',
-    haven:     'Apartamento no centro histórico',
-    // Caminho local agora; URL do Supabase Storage depois
-    photo:     '/assets/images/personagens/valentina.jpg',
-    attributes: {
-      physical: [
-        { name: 'Força',    value: 2, max: 5 },
-        { name: 'Destreza', value: 3, max: 5 },
-        { name: 'Vigor',    value: 2, max: 5 },
-      ],
-      social: [
-        { name: 'Carisma',     value: 4, max: 5 },
-        { name: 'Manipulação', value: 3, max: 5 },
-        { name: 'Aparência',   value: 4, max: 5 },
-      ],
-      mental: [
-        { name: 'Percepção',    value: 3, max: 5 },
-        { name: 'Inteligência', value: 3, max: 5 },
-        { name: 'Raciocínio',   value: 2, max: 5 },
+    id: 'char-001',
+    fileCode: 'FC-NYC-001',
+    name: 'Valentina Greco',
+    alias: 'A Advogada de Midtown',
+    affiliation: 'Toreador // Círculo Externo',
+    status: 'ATIVO',
+    district: 'Lower Manhattan / Centro Histórico',
+    lastUpdate: '1975-11-04',
+    photo: '/assets/images/personagens/valentina.jpg',
+    summary: 'Advogada criminalista cujo nome passou a surgir em registros noturnos ligados a galerias privadas e desaparecimentos sem inquérito aberto.',
+    timeline: [
+      {
+        date: '1971 · MANHATTAN',
+        heading: 'Primeiros registros públicos',
+        text: 'Formada com distinção, atuou na defesa de figuras ligadas ao mercado de arte do SoHo. Testemunhas relatam mudança abrupta em sua rotina após o outono de 1973, passando a atender clientes apenas após o anoitecer.',
+      },
+      {
+        date: '1974 · INCIDENTE NA 42ND ST',
+        heading: 'O processo arquivado',
+        text: 'Um inquérito envolvendo um patrono desaparecido foi encerrado em 48 horas sem justificativa formal. As fitas de depoimento sumiram do arquivo municipal na mesma semana.',
+      },
+      {
+        date: '1975 · CRISE FISCAL',
+        heading: 'Conexão com Fear City',
+        text: 'Com a redução do policiamento noturno, seu escritório tornou-se ponto de encontro recorrente entre intermediários políticos, marchands e figuras que não constam em nenhum censo.',
+      },
+    ],
+    evidenceLinks: [
+      'Recorte do NY Post (14/10/1974) — página 11, nota de rodapé',
+      'Registro de propriedade: edifício anexo sem matrícula ativa',
+      'Testemunho anônimo #09 — "Ela não pisca sob a luz fluorescente"',
+    ],
+    privateDossier: {
+      clearance: 'NÍVEL SANGUE // PORTADOR: VALENTINA',
+      notes: [
+        'Seu senhor mantém dívida não declarada junto à corte local; qualquer falha pública expõe ambos.',
+        'Contato infiltrado no cartório central: procurar por "H. Miller" às terças-feiras, após 01h00.',
+        'Sabe que uma das testemunhas do incidente de 1974 sobreviveu e está escondida no Brooklyn.',
       ],
     },
-    disciplines: [
-      { name: 'Presença',  level: 2 },
-      { name: 'Auspícios', level: 1 },
-    ],
-    bloodPool:  { current: 8, max: 12 },
-    willpower:  { current: 6, max: 7  },
-    humanity:   7,
   },
-  // Adicione mais personagens aqui seguindo o mesmo formato
 ];
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
+// ─── Fetch ──────────────────────────────────────────────────────────────────
 
-function dots(value, max = 5) {
-  return Array.from({ length: max }, (_, i) =>
-    `<span class="dot ${i < value ? 'filled' : 'empty'}"></span>`
-  ).join('');
-}
-
-function poolBar(current, max, type) {
-  const pct = Math.round((current / max) * 100);
-  return `
-    <div class="pool-bar-bg">
-      <div class="pool-bar-fill ${type}" style="width:${pct}%"></div>
-    </div>`;
-}
-
-function attrSection(label, attrs) {
-  return `
-    <div class="chronicle-card p-4">
-      <h3 class="attr-section-title font-cinzel">${label}</h3>
-      ${attrs.map(a => `
-        <div class="attr-row">
-          <span class="attr-name">${a.name}</span>
-          <div class="attr-dots">${dots(a.value, a.max)}</div>
-        </div>
-      `).join('')}
-    </div>`;
-}
-
-// ─── Render da ficha ──────────────────────────────────────────────────────────
-
-function renderSheet(char) {
-  const photoHtml = char.photo
-    ? `<img src="${char.photo}"
-            alt="Foto de ${char.name}"
-            class="char-photo"
-            onerror="this.parentElement.innerHTML='<div class=\\'char-photo-placeholder\\'>🧛</div>'"
-       />`
-    : `<div class="char-photo-placeholder">🧛</div>`;
-
-  return `
-    <div class="space-y-8 animate-fade-in">
-
-      <!-- Cabeçalho: foto + dados principais -->
-      <div class="chronicle-card corner-ornament p-6">
-        <div class="char-header">
-
-          <div class="char-photo-wrap">
-            ${photoHtml}
-          </div>
-
-          <div class="char-header-info">
-            <div class="sheet-grid-2">
-              <div class="sheet-field">
-                <p class="sheet-label font-mono">Nome</p>
-                <p class="sheet-value-name font-cinzel">${char.name}</p>
-              </div>
-              <div class="sheet-field">
-                <p class="sheet-label font-mono">Clã</p>
-                <p class="sheet-value-clan font-cinzel">${char.clan}</p>
-              </div>
-              <div class="sheet-field">
-                <p class="sheet-label font-mono">Conceito</p>
-                <p class="sheet-value-text">${char.concept}</p>
-              </div>
-              <div class="sheet-field">
-                <p class="sheet-label font-mono">Geração</p>
-                <p class="sheet-value-gen font-cinzel">${char.generation}ª</p>
-              </div>
-              <div class="sheet-field">
-                <p class="sheet-label font-mono">Natureza</p>
-                <p class="sheet-value-text">${char.nature || '—'}</p>
-              </div>
-              <div class="sheet-field">
-                <p class="sheet-label font-mono">Comportamento</p>
-                <p class="sheet-value-text">${char.demeanor || '—'}</p>
-              </div>
-              <div class="sheet-field" style="grid-column:1/-1">
-                <p class="sheet-label font-mono">Refúgio</p>
-                <p class="sheet-value-text">${char.haven || '—'}</p>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </div>
-
-      <!-- Atributos -->
-      <div class="sheet-grid-3">
-        ${attrSection('Físico', char.attributes.physical)}
-        ${attrSection('Social', char.attributes.social)}
-        ${attrSection('Mental', char.attributes.mental)}
-      </div>
-
-      <!-- Disciplinas + Reservas -->
-      <div class="sheet-grid-2">
-        <div class="chronicle-card p-4">
-          <h3 class="attr-section-title font-cinzel">Disciplinas</h3>
-          ${char.disciplines.map(d => `
-            <div class="attr-row">
-              <span class="attr-name">${d.name}</span>
-              <div class="attr-dots">${dots(d.level)}</div>
-            </div>
-          `).join('')}
-        </div>
-
-        <div class="chronicle-card p-4">
-          <h3 class="attr-section-title font-cinzel">Reservas</h3>
-          <div class="pool-bar-wrap">
-            <div class="pool-bar-header">
-              <span class="pool-bar-label">Reserva de Sangue</span>
-              <span class="pool-bar-value-blood">
-                ${char.bloodPool.current}/${char.bloodPool.max}
-              </span>
-            </div>
-            ${poolBar(char.bloodPool.current, char.bloodPool.max, 'blood')}
-          </div>
-          <div class="pool-bar-wrap">
-            <div class="pool-bar-header">
-              <span class="pool-bar-label">Força de Vontade</span>
-              <span class="pool-bar-value-will">
-                ${char.willpower.current}/${char.willpower.max}
-              </span>
-            </div>
-            ${poolBar(char.willpower.current, char.willpower.max, 'will')}
-          </div>
-          <div class="attr-row" style="margin-top:0.75rem">
-            <span class="attr-name">Humanidade</span>
-            <div class="attr-dots">${dots(char.humanity)}</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Anotações -->
-      <div class="chronicle-card p-4" id="annotations-section">
-        <div class="annotations-header">
-          <h3 class="attr-section-title font-cinzel" style="margin-bottom:0">
-            Anotações Pessoais
-          </h3>
-          <span class="sync-status synced" id="sync-status">✓ Sincronizado</span>
-        </div>
-        <textarea
-          id="annotations-textarea"
-          class="input-dark"
-          style="min-height:140px;resize:vertical;margin-top:0.75rem"
-          placeholder="Suas notas sobre a sessão, pistas encontradas, NPCs conhecidos..."
-        ></textarea>
-        <p class="annotations-hint">
-          Salvo localmente · Sincroniza com a nuvem automaticamente
-        </p>
-      </div>
-
-    </div>
-  `;
-}
-
-// ─── Seletor de personagem (quando houver múltiplos) ─────────────────────────
-
-function renderSelector(characters) {
-  return `
-    <div class="char-selector mb-6">
-      ${characters.map(c => `
-        <button
-          class="char-selector-btn font-cinzel"
-          data-id="${c.id}"
-          onclick="selectCharacter('${c.id}')"
-        >
-          ${c.name}
-          <span class="char-selector-clan">${c.clan}</span>
-        </button>
-      `).join('')}
-    </div>
-  `;
-}
-
-// ─── Render bloqueado ─────────────────────────────────────────────────────────
-
-function renderLocked() {
-  return `
-    <div style="max-width:32rem;margin:0 auto">
-      ${LockedContent('Fichas de Personagem — Acesso Restrito')}
-      <p class="lore-text" style="text-align:center;margin-top:1.5rem">
-        As fichas dos personagens são confidenciais. Somente quem tiver a chave de acesso
-        fornecida pelo Narrador pode consultá-las.
-      </p>
-    </div>
-  `;
-}
-
-// ─── Init ─────────────────────────────────────────────────────────────────────
-
-let annotationSync = null;
-let _characters    = [];
-
-async function fetchCharacters() {
+async function fetchDossiers() {
   try {
     const session = Access.getSession();
     const res = await fetch(CONFIG.ENDPOINTS.CHARACTERS, {
@@ -247,63 +58,227 @@ async function fetchCharacters() {
     });
     if (res.ok) return await res.json();
   } catch {
-    // backend indisponível → usa mock local
+    // Fallback local quando offline ou sem endpoint de personagens
   }
-  return MOCK_CHARACTERS;
+  return MOCK_DOSSIERS;
 }
 
-function selectCharacter(id) {
-  const char = _characters.find(c => c.id === id);
-  if (!char) return;
+// ─── Templates Retrô / Arquivo Conspiracionista ─────────────────────────────
 
-  // Atualizar estado dos botões do seletor
-  document.querySelectorAll('.char-selector-btn').forEach(btn => {
+function renderDirectoryIndex(dossiers, activeId) {
+  return `
+    <div class="retro-directory">
+      <div class="retro-dir-bar font-mono">
+        <span>INDEX OF /FEAR-CITY/DOSSIERS/</span>
+        <span>${dossiers.length} ARQUIVO(S) LOCALIZADO(S)</span>
+      </div>
+      <div class="retro-dir-list">
+        ${dossiers.map(d => `
+          <button
+            class="retro-dir-item ${d.id === activeId ? 'active' : ''}"
+            data-id="${d.id}"
+            onclick="selectCharacter('${d.id}')"
+          >
+            <span class="retro-dir-code font-mono">[${d.fileCode}]</span>
+            <span class="retro-dir-name">${d.name}</span>
+            <span class="retro-dir-meta font-mono">${d.status} · ${d.lastUpdate}</span>
+          </button>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderPrivateSection(char) {
+  const canReadPrivate = Access.canViewPrivateDossier(char.id);
+
+  if (!canReadPrivate) {
+    return `
+      <section class="classified-box locked">
+        <div class="classified-bar font-mono">
+          <span>[ANEXO PRIVADO // RESTRITO AO PORTADOR DO SELO]</span>
+          <span>STATUS: SELADO</span>
+        </div>
+        <div class="classified-body">
+          <p class="font-mono redacted-line">
+            ARQUIVO CONFIDENCIAL: <span class="redacted">████████████ ███████ █████████</span>
+          </p>
+          <p class="font-mono redacted-line">
+            CONTATOS &amp; SEGREDOS: <span class="redacted">██████ ██████████████ █████</span>
+          </p>
+          <p class="classified-hint">
+            Somente o jogador portador da imagem-selo deste personagem (ou o Narrador) pode decifrar este anexo e acessar o bloco de anotações pessoais.
+          </p>
+          <button class="btn-primary" onclick="window.openAccessModal()" style="font-size:0.75rem;padding:0.5rem 1.125rem">
+            Apresentar Imagem-Selo (SHA-256)
+          </button>
+        </div>
+      </section>
+    `;
+  }
+
+  return `
+    <section class="classified-box unlocked animate-fade-in">
+      <div class="classified-bar font-mono">
+        <span>[ANEXO DESBLOQUEADO // ${char.privateDossier?.clearance || 'ACESSO CONCEDIDO'}]</span>
+        <span>STATUS: LEGÍVEL</span>
+      </div>
+      <div class="classified-body">
+        <ul class="classified-list">
+          ${(char.privateDossier?.notes || []).map(item => `<li>${item}</li>`).join('')}
+        </ul>
+
+        <div class="retro-divider"></div>
+
+        <div class="annotations-header">
+          <h3 class="retro-subheading font-mono">&gt; DIÁRIO DE CAMPO DO JOGADOR (SYNC LOCAL-FIRST)</h3>
+          <span class="sync-status synced" id="sync-status">[SINCRONIZADO]</span>
+        </div>
+        <textarea
+          id="annotations-textarea"
+          class="input-dark retro-textarea"
+          placeholder="Registre pistas, suspeitas, nomes e conexões da sessão..."
+        ></textarea>
+        <p class="annotations-hint font-mono">
+          Salvo automaticamente no navegador · Sincronizado quando a API estiver ativa.
+        </p>
+      </div>
+    </section>
+  `;
+}
+
+function renderDossierPost(char) {
+  const photoHtml = char.photo
+    ? `<img
+        src="${char.photo}"
+        alt="Registro fotográfico: ${char.name}"
+        class="dossier-photo"
+        onerror="this.parentElement.innerHTML='<div class=\'dossier-photo-fallback font-mono\'>[SEM FOTO]</div>'"
+      />`
+    : `<div class="dossier-photo-fallback font-mono">[SEM FOTO]</div>`;
+
+  return `
+    <article class="dossier-post animate-fade-in">
+      <header class="dossier-post-header">
+        <div class="dossier-post-topbar font-mono">
+          <span>POSTADO NO ARQUIVO: ${char.fileCode}</span>
+          <span>ATUALIZADO EM ${char.lastUpdate}</span>
+        </div>
+
+        <div class="dossier-identity">
+          <figure class="dossier-photo-frame">
+            ${photoHtml}
+            <figcaption class="font-mono">FIG.01 // ${char.fileCode}</figcaption>
+          </figure>
+
+          <div class="dossier-meta">
+            <h2 class="dossier-name font-cinzel">${char.name}</h2>
+            <p class="dossier-alias font-mono">// "${char.alias || 'Sem alcunha registrada'}"</p>
+
+            <dl class="dossier-meta-grid font-mono">
+              <div><dt>AFILIAÇÃO:</dt><dd>${char.affiliation || 'Desconhecida'}</dd></div>
+              <div><dt>ZONA DE ATUAÇÃO:</dt><dd>${char.district || 'Não confirmada'}</dd></div>
+              <div><dt>SITUAÇÃO:</dt><dd class="status-tag">${char.status || 'ATIVO'}</dd></div>
+            </dl>
+
+            <p class="dossier-summary">${char.summary}</p>
+          </div>
+        </div>
+      </header>
+
+      <div class="dossier-section">
+        <h3 class="retro-subheading font-mono">&gt; HISTÓRICO E REGISTROS CONHECIDOS</h3>
+        <div class="dossier-timeline">
+          ${(char.timeline || []).map(entry => `
+            <div class="timeline-entry">
+              <div class="timeline-date font-mono">[${entry.date}]</div>
+              <h4 class="timeline-heading">${entry.heading}</h4>
+              <p class="timeline-text">${entry.text}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      ${char.evidenceLinks?.length ? `
+        <div class="dossier-section">
+          <h3 class="retro-subheading font-mono">&gt; FONTES E INDÍCIOS COLETADOS</h3>
+          <ul class="evidence-list font-mono">
+            ${char.evidenceLinks.map(ev => `<li><span>+</span> ${ev}</li>`).join('')}
+          </ul>
+        </div>
+      ` : ''}
+
+      ${renderPrivateSection(char)}
+    </article>
+  `;
+}
+
+// ─── Controle de Estado ─────────────────────────────────────────────────────
+
+let annotationSync = null;
+let _dossiers = [];
+let _selectedId = null;
+
+function selectCharacter(id) {
+  const char = _dossiers.find(d => d.id === id);
+  if (!char) return;
+  _selectedId = id;
+
+  document.querySelectorAll('.retro-dir-item').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.id === id);
   });
 
-  const sheetEl = document.getElementById('char-sheet');
-  if (sheetEl) sheetEl.innerHTML = renderSheet(char);
+  const postEl = document.getElementById('dossier-view');
+  if (postEl) postEl.innerHTML = renderDossierPost(char);
 
-  // Reinicializar sync de anotações para o personagem selecionado
-  if (annotationSync) { annotationSync.destroy(); annotationSync = null; }
-  annotationSync = new AnnotationSync(char.id);
+  if (annotationSync) {
+    annotationSync.destroy();
+    annotationSync = null;
+  }
 
-  const textarea = document.getElementById('annotations-textarea');
-  const statusEl = document.getElementById('sync-status');
+  if (Access.canViewPrivateDossier(char.id)) {
+    annotationSync = new AnnotationSync(char.id);
+    const textarea = document.getElementById('annotations-textarea');
+    const statusEl = document.getElementById('sync-status');
 
-  annotationSync.onChange(state => {
-    if (textarea && textarea.value !== state.content) textarea.value = state.content;
-    if (statusEl) {
-      statusEl.className   = `sync-status ${state.syncStatus}`;
-      statusEl.textContent =
-        state.syncStatus === 'synced'  ? '✓ Sincronizado' :
-        state.syncStatus === 'pending' ? '⟳ Salvando...'  : '✗ Erro';
-    }
-  });
+    annotationSync.onChange(state => {
+      if (textarea && textarea.value !== state.content) textarea.value = state.content;
+      if (statusEl) {
+        statusEl.className = `sync-status ${state.syncStatus}`;
+        statusEl.textContent =
+          state.syncStatus === 'synced'  ? '[SINCRONIZADO]' :
+          state.syncStatus === 'pending' ? '[SALVANDO...]'  : '[ERRO SYNC]';
+      }
+    });
 
-  textarea?.addEventListener('input', e => annotationSync.update(e.target.value));
+    textarea?.addEventListener('input', e => annotationSync.update(e.target.value));
+  }
 }
 
 async function initCharacters() {
   const root = document.getElementById('characters-root');
   if (!root) return;
 
-  if (annotationSync) { annotationSync.destroy(); annotationSync = null; }
-
-  if (!Access.hasAccess('restricted')) {
-    root.innerHTML = renderLocked();
-    return;
+  if (annotationSync) {
+    annotationSync.destroy();
+    annotationSync = null;
   }
 
-  _characters = await fetchCharacters();
+  _dossiers = await fetchDossiers();
+  const targetId = _selectedId && _dossiers.some(d => d.id === _selectedId)
+    ? _selectedId
+    : _dossiers[0]?.id;
 
   root.innerHTML = `
-    ${_characters.length > 1 ? renderSelector(_characters) : ''}
-    <div id="char-sheet"></div>
+    <div class="retro-notice-bar font-mono">
+      <span>AVISO DO ARQUIVISTA:</span>
+      Fichas técnicas foram expurgadas. Este índice reúne apenas históricos públicos e anexos sigilosos liberados via selo SHA-256.
+    </div>
+    ${renderDirectoryIndex(_dossiers, targetId)}
+    <div id="dossier-view"></div>
   `;
 
-  // Seleciona o primeiro personagem por padrão
-  if (_characters.length > 0) selectCharacter(_characters[0].id);
+  if (targetId) selectCharacter(targetId);
 }
 
 window.selectCharacter = selectCharacter;

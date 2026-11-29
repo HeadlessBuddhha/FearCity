@@ -1,9 +1,5 @@
 /**
  * annotations.js — Anotações local-first com sync em background
- * Equivalente ao use-annotation-sync.ts (sem React hooks)
- *
- * Padrão: escreve no localStorage imediatamente →
- *         debounce 2s → POST /annotations/{characterId} no FastAPI
  */
 
 class AnnotationSync {
@@ -12,8 +8,6 @@ class AnnotationSync {
     this.storageKey  = CONFIG.STORAGE.ANNOTATION(characterId);
     this._debounce   = null;
     this._listeners  = [];
-
-    // Carregar estado inicial
     this.state = this._load();
   }
 
@@ -46,14 +40,12 @@ class AnnotationSync {
     this._listeners.forEach(fn => fn(this.state));
   }
 
-  /** Registra callback para mudanças de estado */
   onChange(fn) {
     this._listeners.push(fn);
-    fn(this.state); // disparo imediato com estado atual
+    fn(this.state);
     return () => { this._listeners = this._listeners.filter(l => l !== fn); };
   }
 
-  /** Atualiza conteúdo localmente e agenda sync com backend */
   update(content) {
     this._setState({
       content,
@@ -67,13 +59,13 @@ class AnnotationSync {
 
   async _syncToBackend() {
     const session = Access.getSession();
-    if (!session.isAuthenticated) return; // sem auth, não sincroniza
+    if (!session.isAuthenticated) return;
 
     try {
       const res = await fetch(
         `${CONFIG.ENDPOINTS.ANNOTATIONS}/${this.characterId}`,
         {
-          method:  'POST',
+          method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             ...(session.token ? { 'Authorization': `Bearer ${session.token}` } : {}),

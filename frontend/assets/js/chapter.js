@@ -1,12 +1,7 @@
 /**
  * chapter.js — Página de leitura de um capítulo individual
- *
- * Lê o parâmetro ?slug=xxx da URL, busca o capítulo no backend
- * (ou no fallback local) e renderiza o conteúdo.
  */
 
-// Conteúdo local de fallback por slug
-// Substitua o campo `body` pelo texto real de cada capítulo
 const CHAPTERS_CONTENT = {
   'prologo': {
     id:          'ch-001',
@@ -58,8 +53,6 @@ const CHAPTERS_CONTENT = {
 
 const ALL_SLUGS = Object.keys(CHAPTERS_CONTENT);
 
-// ─── Fetch ────────────────────────────────────────────────────────────────────
-
 async function fetchChapter(slug) {
   try {
     const session = Access.getSession();
@@ -73,8 +66,6 @@ async function fetchChapter(slug) {
   }
   return CHAPTERS_CONTENT[slug] || null;
 }
-
-// ─── Render ───────────────────────────────────────────────────────────────────
 
 function renderChapter(chapter) {
   const idx  = ALL_SLUGS.indexOf(window._currentSlug);
@@ -121,7 +112,7 @@ function renderBlocked() {
     <a href="/pages/chronicle.html" class="chapter-back">← Voltar à Crônica</a>
     ${LockedContent('Capítulo Selado')}
     <p class="lore-text" style="text-align:center;margin-top:1.5rem">
-      Este capítulo exige a chave de acesso do Narrador.
+      Este capítulo exige o selo de acesso do Narrador.
     </p>
   `;
 }
@@ -134,8 +125,6 @@ function renderNotFound() {
     </p>
   `;
 }
-
-// ─── Init ─────────────────────────────────────────────────────────────────────
 
 async function initChapter() {
   const root = document.getElementById('chapter-root');
@@ -162,9 +151,7 @@ async function initChapter() {
     return;
   }
 
-  // Atualiza o título da aba
   document.title = `${chapter.title} — Fear City`;
-
   root.innerHTML = renderChapter(chapter);
 }
 

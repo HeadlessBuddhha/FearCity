@@ -1,7 +1,6 @@
 /**
  * media.js — Página de vídeos
- * Lê /assets/data/videos.json (arquivo estático, sem backend)
- * e renderiza os cards com controle de acesso.
+ * Lê /assets/data/videos.json e renderiza os cards com controle de acesso.
  */
 
 function formatDate(dateStr) {
@@ -30,7 +29,7 @@ function renderVideoCard(video) {
         <div class="video-play-circle">▶</div>
       </a>
     `
-    : `<div class="video-locked-thumb">🔒</div>`;
+    : `<div class="video-locked-thumb">[SELADO]</div>`;
 
   const infoHtml = canWatch
     ? `
@@ -42,7 +41,7 @@ function renderVideoCard(video) {
     : `
       ${video.session ? `<span class="chapter-tag video-session">Sessão ${video.session}</span>` : ''}
       <h3 class="video-title font-cinzel">${video.title}</h3>
-      <p class="video-locked-label">🔒 Acesso restrito</p>
+      <p class="video-locked-label">[ACESSO RESTRITO]</p>
     `;
 
   return `
@@ -54,8 +53,8 @@ function renderVideoCard(video) {
 }
 
 async function initMedia() {
-  const grid    = document.getElementById('videos-grid');
-  const metaEl  = document.getElementById('videos-meta');
+  const grid   = document.getElementById('videos-grid');
+  const metaEl = document.getElementById('videos-meta');
   if (!grid) return;
 
   try {

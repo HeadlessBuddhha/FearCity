@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel de Dados — Fear City</title>
+  <link rel="stylesheet" href="/assets/css/style.css" />
+</head>
+<body>
+
+  <header id="site-header"></header>
+
+  <main class="dice-main">
+    <div class="dice-frame-shell">
+      <div class="dice-toolbar font-mono">
+        <div class="dice-toolbar-left">
+          <span class="status-dot"></span>
+          <span>MÓDULO // PAINEL DE DADOS</span>
+        </div>
+        <div class="dice-toolbar-actions">
+          <button type="button" class="dice-tool-btn" id="dice-reload">[RECARREGAR]</button>
+          <a href="#" target="_blank" rel="noopener noreferrer" class="dice-tool-btn" id="dice-external">[ABRIR EXTERNAMENTE]</a>
+        </div>
+      </div>
+
+      <iframe
+        id="dice-iframe"
+        class="dice-iframe"
+        title="Painel de Dados — Welcome to Fear City"
+        loading="lazy"
+        allow="clipboard-write"
+      ></iframe>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/access.js"></script>
+  <script src="/assets/js/header.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const iframe = document.getElementById('dice-iframe');
+      const externalLink = document.getElementById('dice-external');
+      const reloadBtn = document.getElementById('dice-reload');
+
+      if (iframe && CONFIG.DICE_APP_URL) {
+        iframe.src = CONFIG.DICE_APP_URL;
+      }
+      if (externalLink && CONFIG.DICE_APP_URL) {
+        externalLink.href = CONFIG.DICE_APP_URL;
+      }
+      reloadBtn?.addEventListener('click', () => {
+        if (iframe) iframe.src = CONFIG.DICE_APP_URL;
+      });
+    });
+  </script>
+</body>
+</html>

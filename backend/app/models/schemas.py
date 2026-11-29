@@ -1,17 +1,16 @@
+from pydantic import BaseModel
+from typing import Optional, Literal, Dict, Any
 from datetime import datetime
-from typing import Any, Dict, Optional
-
-from pydantic import BaseModel, Field, constr
 
 
 # ─── Auth ─────────────────────────────────────────────────────────────────────
 class ValidateKeyRequest(BaseModel):
-    key: constr(strip_whitespace=True, min_length=4, max_length=128)
+    key: str
 
 
 class ValidateKeyResponse(BaseModel):
     ok: bool
-    token: Optional[str] = Field(default=None)
+    token: Optional[str] = None
 
 
 # ─── Capítulos ────────────────────────────────────────────────────────────────
@@ -20,28 +19,28 @@ class Chapter(BaseModel):
     title: str
     slug: str
     excerpt: str
-    content: Optional[str] = Field(default=None)
+    content: Optional[str] = None
     access_level: str
     order: int
-    created_at: Optional[str] = Field(default=None)
-    updated_at: Optional[str] = Field(default=None)
+    created_at: Optional[str] = None
+    updated_at: Optional[str] = None
 
 
 # ─── Personagens ──────────────────────────────────────────────────────────────
 class Character(BaseModel):
     id: str
     name: str
-    concept: Optional[str] = Field(default=None)
-    clan: Optional[str] = Field(default=None)
-    generation: Optional[int] = Field(default=None)
-    sheet_data: Dict[str, Any] = Field(default_factory=dict)
+    concept: Optional[str] = None
+    clan: Optional[str] = None
+    generation: Optional[int] = None
+    sheet_data: Dict[str, Any] = {}
     access_level: str
 
 
 # ─── Anotações ────────────────────────────────────────────────────────────────
 class AnnotationUpsert(BaseModel):
-    content: constr(strip_whitespace=True, min_length=1, max_length=20000)
-    updated_at: Optional[datetime] = Field(default=None)
+    content: str
+    updated_at: Optional[str] = None
 
 
 class AnnotationResponse(BaseModel):

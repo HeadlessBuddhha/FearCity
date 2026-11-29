@@ -1,65 +1,30 @@
-# Fear City — Crônica de RPG
-## Vampiro: A Máscara · Nova Iorque, 1970s
+# Welcome to Fear City — Site da Crônica (v2)
 
-```
-fear-city/
-│
-├── frontend/                        # Cloudflare Pages (estático puro)
-│   ├── index.html                   # Home
-│   ├── pages/
-│   │   ├── chronicle.html           # Lista de capítulos
-│   │   ├── characters.html          # Fichas de personagem
-│   │   └── media.html               # Vídeos do YouTube
-│   ├── assets/
-│   │   ├── css/
-│   │   │   └── style.css            # Todo o CSS (ex-Tailwind + globals)
-│   │   ├── js/
-│   │   │   ├── config.js            # API_BASE_URL e constantes globais
-│   │   │   ├── access.js            # Controle de chave/sessão (ex-access-context)
-│   │   │   ├── header.js            # Header dinâmico + modal de chave
-│   │   │   ├── annotations.js       # Sync local-first de anotações (ex-use-annotation-sync)
-│   │   │   ├── chronicle.js         # Lógica da página de crônica
-│   │   │   ├── characters.js        # Lógica da ficha de personagem
-│   │   │   └── media.js             # Lógica da página de vídeos (lê videos.json)
-│   │   └── data/
-│   │       └── videos.json          # ← EDITE AQUI para gerenciar vídeos
-│   └── components/
-│       ├── header.html              # Fragmento do header (injetado via JS)
-│       └── footer.html              # Fragmento do footer (injetado via JS)
-│
-└── backend/                         # Render/Railway (container Python)
-    ├── main.py                      # Entrypoint FastAPI
-    ├── requirements.txt
-    ├── .env.example
-    └── app/
-        ├── core/
-        │   ├── config.py            # Variáveis de ambiente (Supabase URL, keys)
-        │   └── supabase.py          # Cliente Supabase singleton
-        ├── routers/
-        │   ├── auth.py              # POST /auth/validate-key
-        │   ├── chapters.py          # GET  /chapters
-        │   ├── characters.py        # GET  /characters/{id}
-        │   └── annotations.py       # GET/POST /annotations/{character_id}
-        └── models/
-            └── schemas.py           # Pydantic models
-```
+Estrutura pronta para deploy estático + Serverless Function na Vercel (`fearcity.com.br`).
 
-## Rodar localmente
+## Estrutura de Pastas
 
-### Frontend
-```bash
-# Qualquer servidor HTTP estático serve
-cd frontend
-npx serve .         # ou: python3 -m http.server 8080
-# → http://localhost:3000
-```
+- `index.html` — Página inicial com marca d'água do crânio, fundo preto puro e grade 2x2
+- `pages/` — `chronicle.html`, `chapter.html`, `history.html`, `characters.html`, `media.html`, `dice.html`
+- `assets/css/style.css` — Sidebar fixa recolhível, marca d'água central, dossiês retrô e modal SHA-256
+- `assets/js/` — `config.js`, `access.js`, `header.js`, `characters.js`, `chronicle.js`, `chapter.js`, `media.js`, `annotations.js`
+- `assets/data/videos.json` — Catálogo das sessões do YouTube
+- `assets/images/` — Inserir `fundo.png` e a subpasta `personagens/`
+- `api/validate-key.js` — Vercel Serverless Function (`POST /api/validate-key`)
+- `vercel.json` — Cabeçalhos de segurança e rotas
 
-### Backend
-```bash
-cd backend
-python -m venv venv && source venv/bin/activate  # Windows: venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env   # preencher com suas credenciais Supabase
-uvicorn main:app --reload --port 8000
-# → http://localhost:8000/docs  (Swagger automático)
-```
+## Passos Antes do Deploy na Vercel
+
+1. Copie `fundo.png` para `assets/images/fundo.png` e as fotos dos personagens para `assets/images/personagens/`.
+2. Em `assets/js/config.js`, atualize `DICE_APP_URL` com a URL do aplicativo de dados.
+3. Gere o hash SHA-256 exato de cada imagem-selo:
+   - PowerShell: `Get-FileHash .\selo-jogador.png -Algorithm SHA256`
+   - Linux/Bash: `sha256sum selo-jogador.png`
+4. Na Vercel (Project Settings > Environment Variables), crie `FEARCITY_KEYS_JSON`:
+   ```json
+   [
+     { "key": "HASH_SHA256_DA_IMAGEM", "role": "player", "characterId": "char-001", "codename": "Valentina Greco" },
+     { "key": "CHAVE_EMERGENCIA_NARRADOR", "role": "storyteller", "characterId": "*", "codename": "Narrador" }
+   ]
+   ```
+5. Conecte o domínio `fearcity.com.br` na Vercel e aponte o DNS no Registro.br (`A` -> `76.76.21.21` e `CNAME www` -> `cname.vercel-dns.com`).

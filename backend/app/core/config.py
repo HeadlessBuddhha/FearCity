@@ -1,29 +1,25 @@
+from pydantic import BaseSettings
 from functools import lru_cache
-from typing import Optional
-
-from pydantic import BaseSettings, Field
 
 
 class Settings(BaseSettings):
-    supabase_url: str = ""
-    supabase_service_key: str = Field(default="", env="SUPABASE_SERVICE_ROLE_KEY")
-    allowed_origins: str = Field(
-        default="http://localhost:3000,http://localhost:8080,http://127.0.0.1:5500,http://127.0.0.1:8080",
-        env="ALLOWED_ORIGINS",
-    )
-    jwt_secret: str = Field(default="", env="JWT_SECRET")
-    jwt_algorithm: str = Field(default="HS256", env="JWT_ALGORITHM")
-    jwt_expire_minutes: int = Field(default=1440, env="JWT_EXPIRE_MINUTES")
-    dev_access_key: Optional[str] = Field(default=None, env="DEV_ACCESS_KEY")
+    supabase_url: str = "http://localhost"
+    supabase_service_key: str = "placeholder"
+    allowed_origins: str = "http://localhost:3000,http://localhost:8080,http://127.0.0.1:5500,http://127.0.0.1:8080"
+    jwt_secret: str = "dev-secret-change-in-production"
+    jwt_algorithm: str = "HS256"
+    jwt_expire_minutes: int = 1440
+    # Chave local para dev (sem Supabase)
+    dev_access_key: str = "CHAVE_SECRETA_2024"
 
     @property
-    def origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
+    def origins_list(self):
+        return [o.strip() for o in self.allowed_origins.split(",")]
 
     class Config:
         env_file = ".env"
 
 
 @lru_cache()
-def get_settings() -> Settings:
+def get_settings():
     return Settings()
